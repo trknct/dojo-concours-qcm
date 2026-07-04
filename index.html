@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<!--
+  Dojo Concours — Entraînement QCM interactif
+  Copyright (c) 2026 Tarek Nechat — Licence MIT
+  Fourni "EN L'ÉTAT", sans aucune garantie. Outil à but éducatif.
+  L'auteur n'est pas responsable de l'usage qui en est fait.
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dojo Concours — Entraînement QCM 🥊</title>
+<style>
+:root{
+  --txt:#eef2fb;--muted:#94a1c4;--line:rgba(120,140,200,.18);
+  --panel:rgba(26,33,55,.72);--glass:rgba(40,50,82,.42);
+  --blue:#4d8dff;--green:#2ad17e;--orange:#ffae3a;--purple:#b07cff;--red:#ff5c6c;--cyan:#46d6ff;--gold:#ffd34d;--code:#070b16;
+}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--txt);min-height:100vh;
+  background:radial-gradient(900px 520px at 12% -8%,rgba(77,141,255,.17),transparent 60%),
+  radial-gradient(820px 540px at 106% 6%,rgba(176,124,255,.15),transparent 55%),
+  radial-gradient(760px 620px at 50% 122%,rgba(42,209,126,.11),transparent 60%),
+  linear-gradient(160deg,#0a0e1a,#0c1120 60%,#0a0f1d);background-attachment:fixed}
+header{padding:24px 18px 16px;text-align:center}
+header h1{margin:0;font-size:1.8rem;font-weight:800;background:linear-gradient(90deg,#7ab0ff,#b07cff,#46d6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.hud{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chip{background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:7px 14px;font-size:.82rem;display:flex;align-items:center;gap:7px;backdrop-filter:blur(8px)}
+.chip b{color:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:6px 18px 70px}
+.cats{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:14px 0 16px}
+.cat{padding:9px 15px;border-radius:30px;border:1px solid var(--line);background:var(--glass);color:var(--txt);cursor:pointer;font-size:.85rem;transition:.18s;backdrop-filter:blur(6px);user-select:none}
+.cat:hover{transform:translateY(-2px);border-color:rgba(120,160,255,.5)}
+.cat.active{background:linear-gradient(90deg,var(--blue),var(--purple));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(77,141,255,.35)}
+.cat.exam.active{background:linear-gradient(90deg,var(--red),#ff8a52)}
+.cat.review.active{background:linear-gradient(90deg,var(--cyan),var(--blue));color:#04212e}
+.cat.fiche.active{background:linear-gradient(90deg,var(--orange),var(--gold));color:#26190a}
+.bar{height:9px;background:rgba(255,255,255,.06);border-radius:10px;overflow:hidden;margin:6px 0 5px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan),var(--blue));transition:.4s;border-radius:10px}
+.stat{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:16px}
+#timer.warn{color:var(--red);font-weight:800}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;margin-bottom:16px;backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,.8,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:.68rem;text-transform:uppercase;letter-spacing:1px;padding:4px 12px;border-radius:20px;margin-bottom:14px;font-weight:800;background:rgba(77,141,255,.16);color:#8fb6ff}
+.q{font-size:1.08rem;line-height:1.55;margin:0 0 14px;white-space:pre-wrap}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-family:Consolas,monospace;font-size:.9rem;color:#bcd4ff;margin:10px 0}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--glass);cursor:pointer;transition:.14s;font-size:.95rem;display:flex;gap:11px;align-items:center}
+.opt:before{content:attr(data-k);flex:0 0 26px;height:26px;border-radius:7px;background:rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;color:var(--muted)}
+.opt:hover:not(.disabled){border-color:var(--blue);transform:translateX(3px)}
+.opt.correct{background:rgba(42,209,126,.2);border-color:var(--green)}
+.opt.correct:before{background:var(--green);color:#05210f}
+.opt.wrong{background:rgba(255,92,108,.16);border-color:var(--red)}
+.opt.wrong:before{background:var(--red);color:#2a0508}
+.opt.disabled{cursor:default}
+input.fill{width:100%;background:var(--code);border:1px solid var(--line);color:#cfe0ff;border-radius:12px;padding:13px 15px;font-family:Consolas,monospace;font-size:.95rem;outline:none}
+input.fill:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(77,141,255,.18)}
+.btn{margin-top:14px;padding:11px 20px;border:none;border-radius:12px;background:linear-gradient(90deg,var(--blue),#5a7dff);color:#fff;font-weight:700;cursor:pointer;font-size:.92rem;transition:.15s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn.ghost{background:var(--glass);border:1px solid var(--line);color:var(--txt)}
+.btn.hint{background:linear-gradient(90deg,var(--orange),var(--gold));color:#241704;margin-left:8px}
+.feedback{margin-top:16px;padding:15px 17px;border-radius:13px;font-size:.93rem;line-height:1.55;display:none;white-space:pre-wrap;animation:pop .25s}
+.feedback.ok{background:rgba(42,209,126,.13);border:1px solid var(--green)}
+.feedback.no{background:rgba(255,92,108,.12);border:1px solid var(--red)}
+.detbox{margin-top:12px;padding:13px 15px;border-radius:11px;background:rgba(120,140,210,.1);border:1px solid var(--line);border-left:4px solid var(--cyan);font-size:.9rem;line-height:1.6}
+.hintbox{margin-top:12px;padding:11px 14px;border-radius:11px;background:rgba(255,174,58,.12);border:1px solid var(--orange);font-size:.9rem;display:none}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+.done{text-align:center;padding:46px 20px}
+.done h2{font-size:2.2rem;margin:0 0 8px;background:linear-gradient(90deg,#7ab0ff,#b07cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.small{color:var(--muted);font-size:.8rem}
+.fiche{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:16px;padding:20px 22px;margin-bottom:14px;backdrop-filter:blur(12px)}
+.fiche h3{margin:0 0 10px}.fiche ul{margin:8px 0 0;padding-left:20px;line-height:1.6}.fiche b{color:#fff}
+.fiche code,.q code,.feedback code{font-family:Consolas,monospace;background:rgba(255,255,255,.09);padding:1px 6px;border-radius:5px;color:#cfe0ff}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:99}
+body.light{--txt:#1a2238;--muted:#5b678a;--line:rgba(60,80,140,.2);--panel:rgba(255,255,255,.85);--glass:rgba(235,240,250,.75);--code:#0e1424;
+  background:radial-gradient(900px 520px at 12% -8%,rgba(77,141,255,.12),transparent 60%),linear-gradient(160deg,#eef2fb,#e3e9f7)}
+.tbtn{cursor:pointer;background:var(--glass);border:1px solid var(--line);border-radius:30px;padding:7px 12px;font-size:.82rem;color:var(--txt)}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);background:linear-gradient(90deg,var(--green),var(--cyan));color:#04210f;font-weight:800;padding:10px 22px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:.4s;z-index:100;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="toast" id="toast"></div>
+<header>
+  <h1>🥊 Dojo Concours — Entraînement QCM</h1>
+  <p>Logique · Raisonnement · Français · Anglais · Culture G · Technique — teste-toi et progresse</p>
+  <div class="hud">
+    <div class="chip">🎯 <span id="hScore"><b>0</b> / 0</span></div>
+    <div class="chip">❌ <b id="hErr">0</b></div>
+    <div class="chip">🔥 <b id="hStreak">0</b></div>
+    <div class="chip">⭐ <b id="hXp">0</b></div>
+    <div class="chip">🏅 <b id="hRank">Bleu</b></div>
+    <div class="tbtn" id="theme" title="Thème clair/sombre">🌙</div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="cats" id="cats"></div>
+  <div class="bar"><div id="prog"></div></div>
+  <div class="stat"><span id="counter">—</span><span id="acc">Précision : —</span></div>
+  <div id="zone"></div>
+</div>
+<script>
+/* ===== FICHES MÉTHODE ===== */
+const FICHES=[
+{t:"🎯 LES CONCOURS D'ÉCOLES — comment ça marche",c:"#ff5c6c",h:`<ul>
+<li>Beaucoup de concours = <b>QCM écrit</b> : Logique · Français · Anglais · Culture G · Technique</li>
+<li>+ un <b>entretien oral</b> (motivation, projet) → prépare ton "pourquoi" positif</li>
+<li>Le plus gros morceau = la <b>LOGIQUE</b> → mets-y le plus d'énergie</li>
+<li>Ce type de concours est faisable avec de l'entraînement régulier</li></ul>`},
+{t:"🔢 Méthode — SUITES NUMÉRIQUES",c:"#4d8dff",h:`<ul>
+<li>Regarde les <b>écarts</b> entre les nombres : +constant ? +croissant ? ×constant ?</li>
+<li>Écarts constants → on additionne (2,5,8,11 → +3)</li>
+<li>Écarts qui augmentent → +1,+2,+3... (1,2,4,7,11 → +1,+2,+3,+4)</li>
+<li>Multiplication → ×2, ×3 (2,4,8,16 → ×2)</li>
+<li>Carrés (1,4,9,16,25) · Fibonacci (chaque terme = somme des 2 précédents)</li></ul>`},
+{t:"🔠 Méthode — ANALOGIES & INTRUS",c:"#b07cff",h:`<ul>
+<li><b>Analogie</b> "A est à B ce que C est à ?" → trouve la RELATION A-B, applique-la à C</li>
+<li>ex : Chaud:Froid (contraires) → Jour:<b>Nuit</b></li>
+<li>ex : Médecin:Hôpital (lieu de travail) → Professeur:<b>École</b></li>
+<li><b>Intrus</b> : trouve la catégorie commune, repère celui qui n'y appartient pas</li></ul>`},
+{t:"🧩 Méthode — RAISONNEMENT / SYLLOGISMES",c:"#2ad17e",h:`<ul>
+<li>"Tous les A sont B" + "Tous les B sont C" → <b>Tous les A sont C</b> ✅</li>
+<li>⚠️ "CERTAINS" ne permet pas de conclure : "Tous les chats sont des animaux,
+   certains animaux sont noirs" → on NE PEUT PAS dire que certains chats sont noirs</li>
+<li>Fais un schéma (ensembles) si tu doutes</li>
+<li>Lis bien : "aucun", "tous", "certains" changent tout</li></ul>`},
+{t:"⚠️ PIÈGES classiques à connaître",c:"#ffae3a",h:`<ul>
+<li>"Tu doubles le 2e d'une course → tu es <b>2e</b>" (pas 1er !)</li>
+<li>"17 moutons, tous meurent SAUF 9 → il en reste <b>9</b>"</li>
+<li>"Combien de mois ont 28 jours ? → <b>TOUS</b> (les 12)"</li>
+<li>"Capitale de l'Australie = <b>Canberra</b>" (pas Sydney)</li>
+<li>Lis la question DEUX FOIS, le piège est souvent dans la formulation</li></ul>`},
+{t:"🎤 L'ENTRETIEN — ton pitch",c:"#46d6ff",h:`<ul>
+<li>Prépare 3 phrases : <b>qui tu es</b> · <b>pourquoi cette voie</b> · <b>ton objectif</b></li>
+<li>Tourne ton parcours en POSITIF : montre ce que tu as appris et où tu vas</li>
+<li>Montre ta MOTIVATION et que tu as un PROJET clair</li>
+<li>Renseigne-toi sur l'école / le programme avant → ça montre que tu es sérieux</li></ul>`},
+];
+
+/* ===== QUESTIONS ===== */
+const Q=[
+/* LOGIQUE NUMÉRIQUE */
+{cat:"lognum",type:"mcq",q:"Suite : 2, 6, 12, 20, 30, ... ?",opts:["42","40","36","44"],a:0,exp:"Écarts +4,+6,+8,+10 → +12 = 42.",hint:"Regarde les écarts : ils augmentent."},
+{cat:"lognum",type:"mcq",q:"Suite : 1, 1, 2, 3, 5, 8, ... ?",opts:["13","11","10","16"],a:0,exp:"Fibonacci : chaque terme = somme des 2 précédents → 5+8=13.",hint:"Additionne les 2 termes d'avant."},
+{cat:"lognum",type:"mcq",q:"Suite : 3, 6, 11, 18, 27, ... ?",opts:["38","36","40","35"],a:0,exp:"Écarts +3,+5,+7,+9 → +11 = 38.",hint:"Écarts impairs croissants."},
+{cat:"lognum",type:"mcq",q:"Suite : 1, 4, 9, 16, 25, ... ?",opts:["36","30","35","49"],a:0,exp:"Carrés : 1²,2²,3²,4²,5² → 6²=36.",hint:"Ce sont des carrés."},
+{cat:"lognum",type:"mcq",q:"Suite : 2, 4, 8, 16, 32, ... ?",opts:["64","48","60","36"],a:0,exp:"×2 à chaque fois → 64.",hint:"On multiplie par 2."},
+{cat:"lognum",type:"mcq",q:"Suite : 1, 2, 4, 7, 11, 16, ... ?",opts:["22","21","23","20"],a:0,exp:"Écarts +1,+2,+3,+4,+5 → +6 = 22.",hint:"Écarts +1,+2,+3..."},
+{cat:"lognum",type:"mcq",q:"Suite : 100, 95, 85, 70, 50, ... ?",opts:["25","30","20","35"],a:0,exp:"Écarts -5,-10,-15,-20 → -25 = 25.",hint:"On enlève de plus en plus."},
+{cat:"lognum",type:"mcq",q:"Suite : 1, 3, 6, 10, 15, ... ?",opts:["21","20","18","24"],a:0,exp:"+2,+3,+4,+5 → +6 = 21 (nombres triangulaires).",hint:"Écarts +2,+3,+4..."},
+{cat:"lognum",type:"mcq",q:"Suite : 2, 3, 5, 7, 11, ... ?",opts:["13","12","14","15"],a:0,exp:"Nombres premiers → 13.",hint:"Divisibles seulement par 1 et eux-mêmes."},
+{cat:"lognum",type:"mcq",q:"Suite : 81, 27, 9, 3, ... ?",opts:["1","2","0","3"],a:0,exp:"÷3 à chaque fois → 1.",hint:"On divise par 3."},
+
+/* LOGIQUE VERBALE */
+{cat:"logverb",type:"mcq",q:"Chaud est à Froid ce que Jour est à ... ?",opts:["Nuit","Soleil","Matin","Lumière"],a:0,exp:"Relation = contraires. Contraire de Jour = Nuit.",hint:"Quelle est la relation Chaud/Froid ?"},
+{cat:"logverb",type:"mcq",q:"Médecin est à Hôpital ce que Professeur est à ... ?",opts:["École","Élève","Livre","Cours"],a:0,exp:"Relation = lieu de travail. Le prof travaille à l'école.",hint:"Où chacun travaille."},
+{cat:"logverb",type:"mcq",q:"Intrus : Chien, Chat, Lion, Voiture, Cheval ?",opts:["Voiture","Lion","Cheval","Chat"],a:0,exp:"Voiture n'est pas un animal.",hint:"Catégorie commune ?"},
+{cat:"logverb",type:"mcq",q:"Oiseau est à Voler ce que Poisson est à ... ?",opts:["Nager","Eau","Mer","Écaille"],a:0,exp:"Relation = mode de déplacement. Le poisson nage.",hint:"Comment chacun se déplace."},
+{cat:"logverb",type:"mcq",q:"Intrus : Lundi, Mardi, Juillet, Jeudi ?",opts:["Juillet","Lundi","Mardi","Jeudi"],a:0,exp:"Juillet est un mois, les autres des jours.",hint:"Jours vs mois."},
+{cat:"logverb",type:"mcq",q:"Main est à Gant ce que Pied est à ... ?",opts:["Chaussette","Jambe","Marcher","Sol"],a:0,exp:"Relation = ce qu'on enfile dessus. Sur le pied : chaussette (ou chaussure).",hint:"Ce qui recouvre."},
+{cat:"logverb",type:"mcq",q:"Paris est à France ce que Rome est à ... ?",opts:["Italie","Europe","Ville","Vatican"],a:0,exp:"Relation = capitale → pays. Rome est la capitale de l'Italie.",hint:"Capitale de quel pays ?"},
+{cat:"logverb",type:"mcq",q:"Intrus : Rouge, Bleu, Triangle, Vert, Jaune ?",opts:["Triangle","Rouge","Vert","Bleu"],a:0,exp:"Triangle est une forme, les autres des couleurs.",hint:"Couleurs vs forme."},
+{cat:"logverb",type:"mcq",q:"Petit est à Grand ce que Lent est à ... ?",opts:["Rapide","Vite","Tortue","Court"],a:0,exp:"Relation = contraires. Contraire de Lent = Rapide.",hint:"Contraires."},
+{cat:"logverb",type:"mcq",q:"Livre est à Lire ce que Musique est à ... ?",opts:["Écouter","Chanson","Note","Son"],a:0,exp:"Relation = action associée. On écoute la musique.",hint:"Action qu'on fait avec."},
+
+/* RAISONNEMENT */
+{cat:"raison",type:"mcq",q:"Tous les chats sont des animaux. Certains animaux sont noirs. Peut-on conclure que certains chats sont noirs ?",opts:["On ne peut pas savoir","Oui","Non, jamais","Tous les chats sont noirs"],a:0,exp:"Les animaux noirs ne sont pas forcément des chats → on ne peut rien conclure.",hint:"'Certains' ne dit rien des chats précisément."},
+{cat:"raison",type:"mcq",q:"Tous les A sont B. Tous les B sont C. Donc ?",opts:["Tous les A sont C","Certains C sont A","Aucun A n'est C","On ne peut pas savoir"],a:0,exp:"Chaînage logique : A⊂B⊂C donc tous les A sont C.",hint:"A inclus dans B inclus dans C."},
+{cat:"raison",type:"mcq",q:"Aucun poisson n'est un mammifère. La baleine est un mammifère. La baleine est-elle un poisson ?",opts:["Non","Oui","On ne peut pas savoir","Parfois"],a:0,exp:"Si aucun poisson n'est mammifère et la baleine est mammifère → elle n'est pas un poisson.",hint:"Mammifère exclut poisson ici."},
+{cat:"raison",type:"mcq",q:"Paul est plus grand que Marc. Marc est plus grand que Léa. Qui est le plus grand ?",opts:["Paul","Marc","Léa","On ne sait pas"],a:0,exp:"Paul > Marc > Léa → Paul est le plus grand.",hint:"Classe-les."},
+{cat:"raison",type:"mcq",q:"Dans une course, tu dépasses le 2e. Tu es maintenant à quelle place ?",opts:["2e","1er","3e","On ne sait pas"],a:0,exp:"Piège : si tu dépasses le 2e, tu prends SA place → tu es 2e (pas 1er).",hint:"Tu prends la place de celui que tu dépasses."},
+{cat:"raison",type:"mcq",q:"Un fermier a 17 moutons. Tous meurent sauf 9. Combien en reste-t-il ?",opts:["9","8","17","0"],a:0,exp:"'Tous sauf 9' → il reste 9 moutons. (Piège de lecture.)",hint:"Lis bien : 'sauf 9'."},
+{cat:"raison",type:"mcq",q:"Combien de mois de l'année ont 28 jours ?",opts:["Tous (12)","1","Aucun","2"],a:0,exp:"TOUS les mois ont au moins 28 jours. (Piège classique.)",hint:"Pas seulement février..."},
+{cat:"raison",type:"mcq",q:"Si tous les roses sont des fleurs et que toutes les fleurs fanent, alors ?",opts:["Les roses fanent","Certaines fleurs sont des roses","Les roses ne fanent pas","On ne sait pas"],a:0,exp:"Roses⊂Fleurs et Fleurs fanent → les roses fanent.",hint:"Chaînage."},
+
+/* SÉRIES / OPÉRATIONS LOGIQUES */
+{cat:"serie",type:"mcq",q:"Si A=1, B=2, C=3... combien vaut le mot 'BAC' (somme des lettres) ?",opts:["6","5","7","9"],a:0,exp:"B+A+C = 2+1+3 = 6.",hint:"Additionne la valeur de chaque lettre."},
+{cat:"serie",type:"mcq",q:"Si 2#3=10 et 4#5=18, alors 3#4=?",opts:["14","12","16","10"],a:0,exp:"Règle : a#b = 2×(a+b). 3#4 = 2×7 = 14.",hint:"2×(a+b) ?"},
+{cat:"serie",type:"mcq",q:"Quel nombre complète : 7, 14, 28, 56, ... ?",opts:["112","98","84","110"],a:0,exp:"×2 → 56×2 = 112.",hint:"On double."},
+{cat:"serie",type:"mcq",q:"Si LUNDI = 5 lettres, alors MARDI = ?",opts:["5","4","6","3"],a:0,exp:"MARDI a aussi 5 lettres.",hint:"Compte les lettres."},
+{cat:"serie",type:"mcq",q:"Combien vaut 3 × 4 + 5 × 2 ? (priorité des opérations)",opts:["22","34","26","17"],a:0,exp:"Multiplications d'abord : 12 + 10 = 22.",hint:"× avant +."},
+{cat:"serie",type:"mcq",q:"Quel est le nombre qui manque : 5, 10, 17, 26, ... ?",opts:["37","35","38","36"],a:0,exp:"Écarts +5,+7,+9 → +11 = 37.",hint:"Écarts impairs croissants."},
+
+/* FRANÇAIS */
+{cat:"fr",type:"mcq",q:"Il faut que tu ___ attention. (faire)",opts:["fasses","fais","fasse","faits"],a:0,exp:"'Il faut que' → subjonctif → que tu fasses.",hint:"Après 'il faut que' = subjonctif."},
+{cat:"fr",type:"mcq",q:"Les enfants ___ dans le jardin. (jouer, présent)",opts:["jouent","joue","joues","jouient"],a:0,exp:"3e personne du pluriel → ils jouent.",hint:"'Les enfants' = ils."},
+{cat:"fr",type:"mcq",q:"Quel est le pluriel de 'cheval' ?",opts:["chevaux","chevals","chevaus","cheveaux"],a:0,exp:"cheval → chevaux (pluriel en -aux).",hint:"-al devient souvent -aux."},
+{cat:"fr",type:"mcq",q:"___ livres sont à moi.",opts:["Ces","Ses","C'est","Sais"],a:0,exp:"'Ces' = démonstratif pluriel (ces livres-là). 'Ses' = à lui/elle.",hint:"On montre les livres."},
+{cat:"fr",type:"mcq",q:"Je vais ___ la maison.",opts:["à","a","as","at"],a:0,exp:"'à' (préposition) ≠ 'a' (verbe avoir).",hint:"a = avoir, à = préposition."},
+{cat:"fr",type:"mcq",q:"Nous ___ au foot quand il pleuvait. (jouer, imparfait)",opts:["jouions","jouons","jouEnt","jouions"],a:0,exp:"Imparfait 1re pers. pluriel → nous jouions.",hint:"Imparfait : -ions."},
+{cat:"fr",type:"mcq",q:"Le participe passé avec 'avoir' s'accorde avec...",opts:["le COD placé avant le verbe","le sujet","jamais","le COI"],a:0,exp:"Avec 'avoir', accord avec le COD seulement s'il est placé AVANT.",hint:"Règle du COD antéposé."},
+{cat:"fr",type:"mcq",q:"Choisis : 'Elle s'est ___.' (lever)",opts:["levée","lever","levé","levès"],a:0,exp:"Verbe pronominal → accord avec le sujet (elle) → levée.",hint:"Accord avec 'elle'."},
+
+/* ANGLAIS */
+{cat:"en",type:"mcq",q:"She ___ to school every day.",opts:["goes","go","going","gone"],a:0,exp:"3e personne du singulier au présent → goes.",hint:"He/she/it + verbe + s."},
+{cat:"en",type:"mcq",q:"I ___ a student.",opts:["am","is","are","be"],a:0,exp:"I + am.",hint:"Le verbe 'be' avec I."},
+{cat:"en",type:"mcq",q:"What is the past of 'buy' ?",opts:["bought","buyed","buys","buying"],a:0,exp:"buy → bought (irrégulier).",hint:"Verbe irrégulier."},
+{cat:"en",type:"mcq",q:"There ___ many people here.",opts:["are","is","be","was"],a:0,exp:"'people' est pluriel → there are.",hint:"people = pluriel."},
+{cat:"en",type:"mcq",q:"Opposite of 'big' ?",opts:["small","tall","large","long"],a:0,exp:"big ↔ small.",hint:"Contraire de grand."},
+{cat:"en",type:"mcq",q:"He has lived here ___ 2010.",opts:["since","for","from","ago"],a:0,exp:"'since' + date précise / 'for' + durée.",hint:"Date précise."},
+{cat:"en",type:"mcq",q:"Plural of 'child' ?",opts:["children","childs","childrens","child"],a:0,exp:"child → children (irrégulier).",hint:"Pluriel irrégulier."},
+{cat:"en",type:"mcq",q:"I'd like ___ coffee, please.",opts:["some","a","an","many"],a:0,exp:"'coffee' indénombrable → some.",hint:"Coffee = indénombrable."},
+
+/* CULTURE GÉNÉRALE */
+{cat:"cg",type:"mcq",q:"Quelle est la capitale de l'Australie ?",opts:["Canberra","Sydney","Melbourne","Perth"],a:0,exp:"Canberra (pas Sydney → piège classique).",hint:"Ce n'est pas la plus connue."},
+{cat:"cg",type:"mcq",q:"Qui a peint la Joconde ?",opts:["Léonard de Vinci","Picasso","Michel-Ange","Van Gogh"],a:0,exp:"Léonard de Vinci.",hint:"Génie de la Renaissance italienne."},
+{cat:"cg",type:"mcq",q:"À quelle température l'eau bout-elle (au niveau de la mer) ?",opts:["100°C","90°C","120°C","80°C"],a:0,exp:"100°C.",hint:"Centaine ronde."},
+{cat:"cg",type:"mcq",q:"En quelle année a eu lieu la Révolution française ?",opts:["1789","1799","1815","1769"],a:0,exp:"1789 (prise de la Bastille).",hint:"Fin du 18e siècle."},
+{cat:"cg",type:"mcq",q:"Quel est le plus grand océan du monde ?",opts:["Pacifique","Atlantique","Indien","Arctique"],a:0,exp:"L'océan Pacifique.",hint:"Entre l'Asie et l'Amérique."},
+{cat:"cg",type:"mcq",q:"Combien font 15% de 200 ?",opts:["30","20","15","45"],a:0,exp:"15% de 200 = 0,15 × 200 = 30.",hint:"0,15 × 200."},
+{cat:"cg",type:"mcq",q:"Quelle est la capitale du Canada ?",opts:["Ottawa","Toronto","Montréal","Vancouver"],a:0,exp:"Ottawa (pas Toronto → piège).",hint:"Pas la plus peuplée."},
+{cat:"cg",type:"mcq",q:"Quel organe pompe le sang dans le corps ?",opts:["Le cœur","Le foie","Les poumons","Le cerveau"],a:0,exp:"Le cœur.",hint:"Il bat."},
+{cat:"cg",type:"mcq",q:"Combien de côtés a un hexagone ?",opts:["6","5","8","7"],a:0,exp:"hexa = 6.",hint:"hexa-..."},
+{cat:"cg",type:"mcq",q:"Quel est le symbole chimique de l'eau ?",opts:["H2O","CO2","O2","HO"],a:0,exp:"H2O (2 hydrogènes + 1 oxygène).",hint:"2 H, 1 O."},
+
+/* TECHNIQUE / INFO */
+{cat:"info",type:"mcq",q:"Que signifie CPU ?",opts:["Le processeur (unité centrale de traitement)","La mémoire","Le disque dur","L'écran"],a:0,exp:"CPU = Central Processing Unit = le processeur.",hint:"Le 'cerveau' de l'ordi."},
+{cat:"info",type:"mcq",q:"Le système binaire utilise quels chiffres ?",opts:["0 et 1","0 à 9","1 et 2","0, 1 et 2"],a:0,exp:"Binaire = base 2 → 0 et 1.",hint:"Base 2."},
+{cat:"info",type:"mcq",q:"1 octet (byte) = combien de bits ?",opts:["8","4","16","2"],a:0,exp:"1 octet = 8 bits.",hint:"Puissance de 2."},
+{cat:"info",type:"mcq",q:"À quoi sert une boucle 'for' ?",opts:["Répéter des instructions","Stocker une valeur","Afficher du texte","Définir une fonction"],a:0,exp:"Une boucle répète un bloc d'instructions.",hint:"Faire la même chose plusieurs fois."},
+{cat:"info",type:"mcq",q:"À quoi sert le HTML ?",opts:["Structurer une page web","Faire des calculs","Gérer une base de données","Compiler du code"],a:0,exp:"HTML = structure/contenu d'une page web.",hint:"Le squelette d'un site."},
+{cat:"info",type:"mcq",q:"Qu'est-ce qu'un 'algorithme' ?",opts:["Une suite d'étapes pour résoudre un problème","Un langage de programmation","Un ordinateur","Un bug"],a:0,exp:"Algorithme = suite d'étapes ordonnées.",hint:"Comme une recette."},
+{cat:"info",type:"mcq",q:"Quel langage s'exécute dans le navigateur (côté client) ?",opts:["JavaScript","Python","C","SQL"],a:0,exp:"JavaScript est LE langage du navigateur.",hint:"JS."},
+{cat:"info",type:"mcq",q:"Que vaut le binaire 1010 en décimal ?",opts:["10","8","12","5"],a:0,exp:"8+0+2+0 = 10.",hint:"8+2."},
+{cat:"info",type:"mcq",q:"À quoi sert une variable ?",opts:["Stocker une valeur","Répéter du code","Trier des données","Afficher un site"],a:0,exp:"Une variable stocke une valeur réutilisable.",hint:"Une 'boîte' pour une valeur."},
+{cat:"info",type:"mcq",q:"Que signifie 'RAM' ?",opts:["Mémoire vive","Disque dur","Processeur","Carte graphique"],a:0,exp:"RAM = mémoire vive (temporaire, rapide).",hint:"Mémoire temporaire."},
+{cat:"info",type:"mcq",q:"Que fait une instruction 'if' ?",opts:["Exécute du code SI une condition est vraie","Répète du code","Crée une variable","Ferme le programme"],a:0,exp:"if = condition.",hint:"Condition."},
+{cat:"info",type:"mcq",q:"Combien font 2 puissance 5 (2^5) ?",opts:["32","16","25","10"],a:0,exp:"2×2×2×2×2 = 32.",hint:"Double 5 fois à partir de 1."},
+
+/* ===== VAGUE 2 ===== */
+/* SUITES DE LETTRES */
+{cat:"alpha",type:"mcq",q:"Suite : A, C, E, G, ... ?",opts:["I","H","J","K"],a:0,exp:"On saute une lettre (+2) : A,C,E,G → I.",hint:"+2 lettres à chaque fois."},
+{cat:"alpha",type:"mcq",q:"Suite : Z, X, V, T, ... ?",opts:["R","S","U","Q"],a:0,exp:"On recule de 2 : Z,X,V,T → R.",hint:"-2 lettres."},
+{cat:"alpha",type:"mcq",q:"Suite : A, B, D, G, K, ... ?",opts:["P","O","N","Q"],a:0,exp:"Écarts +1,+2,+3,+4 → +5 : K(11)+5 = P(16).",hint:"Les écarts augmentent."},
+{cat:"alpha",type:"mcq",q:"Suite : A, C, F, J, O, ... ?",opts:["U","T","V","S"],a:0,exp:"Écarts +2,+3,+4,+5 → +6 : O(15)+6 = U(21).",hint:"Écarts +2,+3,+4..."},
+{cat:"alpha",type:"mcq",q:"Suite : A, Z, B, Y, C, X, ... ?",opts:["D","W","E","V"],a:0,exp:"Alternance début/fin de l'alphabet : après C,X vient D.",hint:"Une lettre du début, une de la fin."},
+{cat:"alpha",type:"mcq",q:"Quelle est la 5e lettre de l'alphabet ?",opts:["E","D","F","G"],a:0,exp:"A(1) B(2) C(3) D(4) E(5).",hint:"Compte depuis A."},
+{cat:"alpha",type:"mcq",q:"Suite : B, D, F, H, ... ?",opts:["J","I","K","G"],a:0,exp:"+2 : B,D,F,H → J.",hint:"+2."},
+
+/* CALCUL MENTAL */
+{cat:"calc",type:"mcq",q:"25 × 4 = ?",opts:["100","90","85","104"],a:0,exp:"25×4 = 100.",hint:"25×4 = 100 (rond)."},
+{cat:"calc",type:"mcq",q:"20% de 150 = ?",opts:["30","25","35","20"],a:0,exp:"0,20 × 150 = 30.",hint:"1/5 de 150."},
+{cat:"calc",type:"mcq",q:"7 × 8 = ?",opts:["56","54","48","64"],a:0,exp:"7×8 = 56.",hint:"Table de 8."},
+{cat:"calc",type:"mcq",q:"Si 3 stylos coûtent 6 €, combien coûtent 5 stylos ?",opts:["10 €","9 €","12 €","11 €"],a:0,exp:"1 stylo = 2 € → 5 × 2 = 10 €.",hint:"Trouve le prix d'un stylo."},
+{cat:"calc",type:"mcq",q:"Un article à 80 € avec -25 %, ça fait ?",opts:["60 €","55 €","65 €","70 €"],a:0,exp:"25% de 80 = 20 → 80-20 = 60 €.",hint:"Enlève le quart."},
+{cat:"calc",type:"mcq",q:"Un train fait 120 km en 2 h. Sa vitesse ?",opts:["60 km/h","50 km/h","70 km/h","240 km/h"],a:0,exp:"120 ÷ 2 = 60 km/h.",hint:"Distance ÷ temps."},
+{cat:"calc",type:"mcq",q:"9² (9 au carré) = ?",opts:["81","72","18","99"],a:0,exp:"9×9 = 81.",hint:"9×9."},
+{cat:"calc",type:"mcq",q:"La racine carrée de 64 = ?",opts:["8","6","16","7"],a:0,exp:"8×8 = 64.",hint:"Quel nombre × lui-même = 64 ?"},
+{cat:"calc",type:"mcq",q:"1/4 + 1/4 = ?",opts:["1/2","2/8","1/8","2/4 = 1"],a:0,exp:"1/4 + 1/4 = 2/4 = 1/2.",hint:"Additionne les quarts."},
+{cat:"calc",type:"mcq",q:"30 % de 200 = ?",opts:["60","50","70","30"],a:0,exp:"0,30 × 200 = 60.",hint:"3 × 20."},
+{cat:"calc",type:"mcq",q:"12 × 11 = ?",opts:["132","121","144","122"],a:0,exp:"12×11 = 132.",hint:"12×10 + 12."},
+
+/* LOGIQUE NOMBRES (plus dur) */
+{cat:"lognum",type:"mcq",q:"Suite : 1, 8, 27, 64, ... ?",opts:["125","81","100","128"],a:0,exp:"Cubes : 1³,2³,3³,4³ → 5³ = 125.",hint:"Ce sont des cubes."},
+{cat:"lognum",type:"mcq",q:"Suite : 2, 6, 18, 54, ... ?",opts:["162","108","216","72"],a:0,exp:"×3 → 54×3 = 162.",hint:"On multiplie par 3."},
+{cat:"lognum",type:"mcq",q:"Suite : 1, 2, 6, 24, 120, ... ? (FOURBE)",opts:["720","600","240","360"],a:0,exp:"×2,×3,×4,×5 → ×6 = 720 (factorielles).",hint:"On multiplie par 2, puis 3, puis 4..."},
+{cat:"lognum",type:"mcq",q:"Suite : 10, 9, 11, 8, 12, 7, ... ?",opts:["13","6","14","9"],a:0,exp:"Écarts -1,+2,-3,+4,-5 → +6 = 13.",hint:"Les écarts alternent et grandissent."},
+
+/* LOGIQUE VERBALE (plus) */
+{cat:"logverb",type:"mcq",q:"Intrus : Pomme, Banane, Carotte, Cerise ?",opts:["Carotte","Pomme","Cerise","Banane"],a:0,exp:"La carotte est un légume, les autres des fruits.",hint:"Fruits vs légume."},
+{cat:"logverb",type:"mcq",q:"Eau est à Soif ce que Nourriture est à ... ?",opts:["Faim","Manger","Estomac","Repas"],a:0,exp:"Relation = ce que ça calme. La nourriture calme la faim.",hint:"Ce que ça apaise."},
+{cat:"logverb",type:"mcq",q:"Auteur est à Livre ce que Compositeur est à ... ?",opts:["Musique","Piano","Note","Concert"],a:0,exp:"Relation = ce qu'il crée. Le compositeur crée de la musique.",hint:"Ce qu'il crée."},
+{cat:"logverb",type:"mcq",q:"Intrus : Janvier, Mars, Lundi, Juin ?",opts:["Lundi","Janvier","Mars","Juin"],a:0,exp:"Lundi est un jour, les autres des mois.",hint:"Jour vs mois."},
+
+/* RAISONNEMENT / PIÈGES (plus dur) */
+{cat:"raison",type:"mcq",q:"Si 2 chats attrapent 2 souris en 2 minutes, combien de chats faut-il pour attraper 100 souris en 100 minutes ?",opts:["2 chats","100 chats","50 chats","4 chats"],a:0,exp:"1 chat attrape 1 souris en 2 min → en 100 min il en attrape 50 → 2 chats = 100 souris.",hint:"Calcule le rythme d'UN chat."},
+{cat:"raison",type:"mcq",q:"Pierre a 3 sœurs. Chacune de ses sœurs a 1 frère. Combien de frères y a-t-il dans la famille ?",opts:["1","3","4","2"],a:0,exp:"Le frère unique = Pierre lui-même, partagé par toutes les sœurs.",hint:"Qui est ce frère ?"},
+{cat:"raison",type:"mcq",q:"Un escargot grimpe un mur de 10 m. Le jour il monte 3 m, la nuit il glisse de 2 m. En combien de jours atteint-il le sommet ?",opts:["8 jours","10 jours","5 jours","9 jours"],a:0,exp:"+1 m net/jour, mais le 8e jour il part de 7 m, monte 3 m → 10 m atteint avant de glisser.",hint:"Le dernier jour, il n'a pas le temps de glisser."},
+{cat:"raison",type:"mcq",q:"Marie regarde un portrait. 'Je n'ai ni frère ni sœur, mais le père de cet homme est le fils de mon père.' Qui est sur le portrait ?",opts:["Son fils","Son père","Son frère","Elle-même"],a:0,exp:"'Le fils de mon père' = Marie (fille unique) → le père de l'homme est Marie → l'homme est son fils.",hint:"Le fils de son père, c'est elle (fille unique)."},
+
+/* FRANÇAIS (plus) */
+{cat:"fr",type:"mcq",q:"Je ne sais pas ___ aller. (lieu)",opts:["où","ou","oux","houx"],a:0,exp:"'où' (avec accent) = lieu ; 'ou' = ou bien.",hint:"Lieu = avec accent."},
+{cat:"fr",type:"mcq",q:"Demain, je ___ au cinéma. (aller, futur)",opts:["irai","irais","vais","irrai"],a:0,exp:"Futur 1re pers : j'irai (sans s).",hint:"Futur, pas conditionnel."},
+{cat:"fr",type:"mcq",q:"Pluriel de 'journal' ?",opts:["journaux","journals","journeaux","journale"],a:0,exp:"journal → journaux.",hint:"-al → -aux."},
+{cat:"fr",type:"mcq",q:"Il a perdu ___ clés (les siennes).",opts:["ses","ces","ses'","c'est"],a:0,exp:"'ses' = possessif (à lui).",hint:"À lui = ses."},
+
+/* ANGLAIS (plus) */
+{cat:"en",type:"mcq",q:"They ___ playing football now.",opts:["are","is","be","were"],a:0,exp:"Présent continu, 'they' → are playing.",hint:"they + are."},
+{cat:"en",type:"mcq",q:"Past of 'go' ?",opts:["went","goed","gone","going"],a:0,exp:"go → went.",hint:"Irrégulier."},
+{cat:"en",type:"mcq",q:"Comparative of 'good' ?",opts:["better","gooder","more good","best"],a:0,exp:"good → better (irrégulier).",hint:"Irrégulier."},
+{cat:"en",type:"mcq",q:"She is taller ___ me.",opts:["than","that","then","as"],a:0,exp:"Comparatif → taller THAN.",hint:"Comparatif + than."},
+
+/* CULTURE G (plus) */
+{cat:"cg",type:"mcq",q:"Quelle planète est la plus proche du Soleil ?",opts:["Mercure","Vénus","Mars","Terre"],a:0,exp:"Mercure.",hint:"La plus petite et la plus chaude côté Soleil."},
+{cat:"cg",type:"mcq",q:"Qui a écrit 'Les Misérables' ?",opts:["Victor Hugo","Émile Zola","Molière","Voltaire"],a:0,exp:"Victor Hugo.",hint:"19e siècle, grand poète français."},
+{cat:"cg",type:"mcq",q:"Combien de joueurs sur le terrain dans une équipe de foot ?",opts:["11","10","9","12"],a:0,exp:"11 joueurs (dont le gardien).",hint:"Dont le gardien."},
+{cat:"cg",type:"mcq",q:"La Joconde est exposée dans quel musée ?",opts:["Le Louvre","Orsay","Le Prado","Le MoMA"],a:0,exp:"Le Louvre, à Paris.",hint:"Le plus grand musée de Paris."},
+{cat:"cg",type:"mcq",q:"Quel pays a la forme d'une botte ?",opts:["L'Italie","L'Espagne","La Grèce","Le Portugal"],a:0,exp:"L'Italie.",hint:"Capitale Rome."},
+
+/* TECHNIQUE (plus) */
+{cat:"info",type:"mcq",q:"Que signifie 'WWW' ?",opts:["World Wide Web","World Web Wide","Web World Wide","Wide World Web"],a:0,exp:"World Wide Web.",hint:"La 'toile' mondiale."},
+{cat:"info",type:"mcq",q:"À quoi sert un tableau (array) ?",opts:["Stocker plusieurs valeurs","Faire une boucle","Afficher une page","Créer une condition"],a:0,exp:"Un tableau stocke plusieurs valeurs sous un même nom.",hint:"Plusieurs cases."},
+{cat:"info",type:"mcq",q:"Combien font 7 % 3 (modulo, le reste) ?",opts:["1","2","3","0"],a:0,exp:"7 = 2×3 + 1 → reste 1.",hint:"Reste de 7÷3."},
+{cat:"info",type:"mcq",q:"Le nombre 2 s'écrit comment en binaire ?",opts:["10","2","11","01"],a:0,exp:"2 = 10 en binaire (1×2 + 0).",hint:"Base 2."},
+{cat:"info",type:"mcq",q:"À quoi sert une fonction en programmation ?",opts:["Regrouper du code réutilisable","Stocker une valeur","Faire une condition","Afficher un site"],a:0,exp:"Une fonction = bloc de code réutilisable.",hint:"Du code qu'on rappelle."},
+];
+
+/* ===== ENGINE ===== */
+const CATS=[{id:"all",l:"🎯 Tout"},{id:"exam",l:"⏱️ Examen blanc",exam:true},{id:"review",l:"🔁 Mes erreurs",review:true},
+{id:"stats",l:"📊 Stats",stats:true},{id:"fiches",l:"📑 Fiches méthode",fiche:true},
+{id:"lognum",l:"🔢 Logique nombres"},{id:"logverb",l:"🔠 Logique verbale"},{id:"raison",l:"🧩 Raisonnement"},
+{id:"serie",l:"🔣 Séries"},{id:"alpha",l:"🔡 Suites lettres"},{id:"calc",l:"➗ Calcul mental"},{id:"fr",l:"✍️ Français"},{id:"en",l:"🇬🇧 Anglais"},{id:"cg",l:"🌍 Culture G"},{id:"info",l:"💻 Technique"}];
+const TAGN={lognum:"Logique nombres",logverb:"Logique verbale",raison:"Raisonnement",serie:"Séries",alpha:"Suites lettres",calc:"Calcul mental",fr:"Français",en:"Anglais",cg:"Culture G",info:"Technique"};
+const RANKS=[[0,"Bleu"],[60,"Jaune"],[140,"Orange"],[240,"Marron"],[360,"Noir 🥋"],[520,"Champion 🔥"]];
+Q.forEach((q,i)=>q.id=i);
+let curCat="all",list=[],idx=0,score=0,answered=0,streak=0,xp=0,hintUsed=false,curItem=null,answers={},sessionLog=[];
+let examMode=false,examTimer=null,examLeft=0,wrong=new Set(),seen=new Set(),bestStreak=0;
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const rankFor=x=>{let r="Bleu";for(const[t,n]of RANKS)if(x>=t)r=n;return r};
+function load(){try{xp=+localStorage.getItem("dojoqcm_xp")||0;bestStreak=+localStorage.getItem("dojoqcm_best")||0;
+  wrong=new Set(JSON.parse(localStorage.getItem("dojoqcm_wrong")||"[]"));
+  seen=new Set(JSON.parse(localStorage.getItem("dojoqcm_seen")||"[]"));
+  if(localStorage.getItem("dojoqcm_theme")==="light"){document.body.classList.add("light");var t=$("theme");if(t)t.textContent="☀️"}}catch(e){}}
+function save(){try{localStorage.setItem("dojoqcm_xp",xp);localStorage.setItem("dojoqcm_best",bestStreak);
+  localStorage.setItem("dojoqcm_wrong",JSON.stringify([...wrong]));localStorage.setItem("dojoqcm_seen",JSON.stringify([...seen]));}catch(e){}}
+function toast(t){const e=$("toast");if(!e)return;e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1100)}
+function exportProg(){const data={xp,bestStreak,wrong:[...wrong],seen:[...seen],date:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="progression_concours.json";document.body.appendChild(a);a.click();a.remove();toast("📤 Progression exportée")}
+function importProg(input){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);xp=+d.xp||0;bestStreak=+d.bestStreak||0;wrong=new Set(d.wrong||[]);seen=new Set(d.seen||[]);
+    save();toast("✅ Progression importée !");renderStats()}catch(e){alert("Fichier invalide.")}};r.readAsText(f)}
+function detailBox(it){const d=it.d||it.exp||"";return d?`<div class="detbox"><b>📖 Explication :</b>\n${d}</div>`:""}
+function buildCats(){const c=$("cats");c.innerHTML="";
+  CATS.forEach(cat=>{const b=document.createElement("div");
+    let ex=cat.exam?" exam":cat.review?" review":cat.stats?" review":cat.fiche?" fiche":"";
+    b.className="cat"+ex+(cat.id===curCat?" active":"");
+    let lbl=cat.l;if(cat.id==="review")lbl+=` (${wrong.size})`;
+    b.textContent=lbl;b.onclick=()=>{curCat=cat.id;start()};c.appendChild(b)});}
+function buildExam(){const plan={lognum:3,logverb:2,raison:2,serie:1,alpha:1,calc:2,fr:1,en:1,cg:1,info:1};let sel=[];
+  for(const c in plan){const pool=shuffle(Q.filter(q=>q.cat===c));sel=sel.concat(pool.slice(0,plan[c]))}
+  if(sel.length<15){const rest=shuffle(Q.filter(q=>sel.indexOf(q)<0));sel=sel.concat(rest.slice(0,15-sel.length))}
+  return shuffle(sel).slice(0,15);}
+function stopExam(){if(examTimer){clearInterval(examTimer);examTimer=null}examMode=false}
+function start(){stopExam();answers={};sessionLog=[];buildCats();updateHud();
+  if(curCat==="stats")return renderStats();
+  if(curCat==="fiches")return renderFiches();
+  if(curCat==="review"){list=Q.filter(q=>wrong.has(q.id));shuffle(list);
+    if(!list.length){$("zone").innerHTML=`<div class="card done"><h2>🎉</h2><p>Aucune erreur en mémoire — bravo !</p><button class="btn" onclick="curCat='all';start()">🎯 S'entraîner</button></div>`;
+      $("counter").textContent="Mes erreurs";$("acc").textContent="0 à revoir";return}
+    idx=0;score=0;answered=0;streak=0;return render()}
+  if(curCat==="exam"){examMode=true;list=buildExam();idx=0;score=0;answered=0;streak=0;examLeft=20*60;examTimer=setInterval(tick,1000);return render()}
+  list=curCat==="all"?Q.slice():Q.filter(x=>x.cat===curCat);shuffle(list);idx=0;score=0;answered=0;streak=0;render();}
+function tick(){examLeft--;const m=examLeft/60|0,s=examLeft%60;const el=$("timer");
+  if(el){el.textContent=`⏱️ ${m}:${s<10?"0":""}${s}`;el.classList.toggle("warn",examLeft<=60)}
+  if(examLeft<=0){stopExam();idx=list.length;finish()}}
+function updateHud(){$("hScore").innerHTML=`<b>${score}</b> / ${answered}`;$("hErr").textContent=answered-score;
+  $("hStreak").textContent=streak;$("hXp").textContent=xp;$("hRank").textContent=rankFor(xp);
+  $("prog").style.width=(list.length?idx/list.length*100:0)+"%";
+  $("counter").textContent=list.length?`Question ${Math.min(idx+1,list.length)} / ${list.length}`:"—";
+  if(examMode){const m=examLeft/60|0,s=examLeft%60;$("acc").innerHTML=`<span id="timer">⏱️ ${m}:${s<10?"0":""}${s}</span>`}
+  else $("acc").textContent=answered?`Précision : ${Math.round(score/answered*100)}%`:"Précision : —";}
+function record(ok){if(!curItem)return;seen.add(curItem.id);if(ok)wrong.delete(curItem.id);else wrong.add(curItem.id);save();}
+function gain(ok){answered++;record(ok);
+  if(curItem)sessionLog.push({cat:curItem.cat,ok,q:curItem.q,hint:hintUsed});
+  if(ok){const base=hintUsed?5:10;score++;streak++;xp+=base+Math.min(streak,5)*2;
+    if(streak>bestStreak){bestStreak=streak;if(streak>=4)toast("🏆 Record : "+streak+" !")}save();
+    if(streak===3)toast("🔥 Série de 3 !");if(streak===5)toast("⚡ x5 !");if(streak===10)toast("🥋 x10 imbattable")}
+  else streak=0;updateHud();}
+function buildReport(){const tot=sessionLog.length,good=sessionLog.filter(x=>x.ok).length;
+  const byCat={};sessionLog.forEach(x=>{byCat[x.cat]=byCat[x.cat]||{ok:0,t:0};byCat[x.cat].t++;if(x.ok)byCat[x.cat].ok++});
+  let L=["=== COMPTE-RENDU — Dojo Concours ===","Date : "+new Date().toLocaleString(),
+    "Mode : "+curCat+(examMode?" (examen blanc)":""),"SESSION : "+good+"/"+tot+" ("+(tot?Math.round(good/tot*100):0)+"%)","","-- Par catégorie --"];
+  for(const c in byCat)L.push("- "+(TAGN[c]||c)+" : "+byCat[c].ok+"/"+byCat[c].t);
+  const miss=sessionLog.filter(x=>!x.ok);
+  if(miss.length){L.push("","-- Ratées ("+miss.length+") --");miss.forEach(m=>L.push("- ["+(TAGN[m.cat]||m.cat)+"] "+(m.q||"").replace(/\n/g," ").slice(0,80)))}
+  L.push("","=== GLOBAL ===");const tm=Q.filter(q=>seen.has(q.id)&&!wrong.has(q.id)).length;
+  L.push("Maîtrisées : "+tm+"/"+Q.length+" · Erreurs en attente : "+wrong.size+" · Record série : "+bestStreak+" · XP : "+xp);
+  L.push("","-- Maîtrise par catégorie --");
+  Object.keys(TAGN).forEach(c=>{const inc=Q.filter(q=>q.cat===c);const m=inc.filter(q=>seen.has(q.id)&&!wrong.has(q.id)).length;
+    const w=inc.filter(q=>wrong.has(q.id)).length;L.push("- "+TAGN[c]+" : "+m+"/"+inc.length+(w?" ("+w+" à revoir)":""))});
+  L.push("",">> Bilan : catégories à retravailler en priorité.");return L.join("\n");}
+function reportBlock(){const r=esc(buildReport());
+  return '<div style="margin-top:18px;text-align:left"><b>📋 Compte-rendu</b>'+
+    '<textarea id="rep" readonly style="width:100%;height:150px;margin-top:8px;background:var(--code);color:#cfe0ff;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:Consolas,monospace;font-size:.8rem">'+r+'</textarea>'+
+    '<button class="btn" onclick="copyReport()">📋 Copier mon bilan</button><p class="small">Ton bilan des catégories à retravailler.</p></div>';}
+function copyReport(){const t=$("rep");if(!t)return;t.select();try{navigator.clipboard&&navigator.clipboard.writeText(t.value)}catch(e){}try{document.execCommand&&document.execCommand("copy")}catch(e){}}
+function renderFiches(){$("prog").style.width="100%";$("counter").textContent="📑 Fiches méthode";$("acc").textContent="Lis puis entraîne-toi";
+  let h="";FICHES.forEach(f=>h+=`<div class="fiche" style="border-left-color:${f.c}"><h3>${f.t}</h3>${f.h}</div>`);
+  h+=`<div class="card" style="text-align:center"><button class="btn" onclick="curCat='all';start()">🎯 S'entraîner</button>
+      <button class="btn ghost" onclick="curCat='exam';start()">⏱️ Examen blanc</button></div>`;$("zone").innerHTML=h;}
+function renderStats(){$("prog").style.width="100%";$("counter").textContent="📊 Ta progression";$("acc").textContent=`Record série : ${bestStreak} 🔥`;
+  let rows="",tm=0,tt=0;
+  Object.keys(TAGN).forEach(c=>{const inc=Q.filter(q=>q.cat===c);const m=inc.filter(q=>seen.has(q.id)&&!wrong.has(q.id)).length;
+    tm+=m;tt+=inc.length;const pct=inc.length?Math.round(m/inc.length*100):0;
+    rows+=`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:4px"><span>${TAGN[c]}</span><span class="small">${m}/${inc.length}</span></div><div class="bar"><div style="width:${pct}%"></div></div></div>`;});
+  const g=tt?Math.round(tm/tt*100):0;
+  $("zone").innerHTML=`<div class="card"><h3 style="margin:0 0 6px">🎯 Maîtrise globale : ${tm}/${tt} (${g}%)</h3>${rows}
+    <div style="text-align:center;margin-top:14px"><button class="btn" onclick="curCat='review';start()">🔁 Mes erreurs (${wrong.size})</button>
+    <button class="btn ghost" onclick="curCat='exam';start()">⏱️ Examen blanc</button></div>
+    <div style="text-align:center;margin-top:8px"><button class="btn ghost" onclick="exportProg()">📤 Exporter</button>
+    <button class="btn ghost" onclick="document.getElementById('imp').click()">📥 Importer</button>
+    <input type="file" id="imp" accept="application/json" style="display:none" onchange="importProg(this)">
+    <button class="btn ghost" onclick="if(confirm('Effacer ta progression ?')){localStorage.clear();xp=0;bestStreak=0;wrong=new Set();seen=new Set();start();}">🗑️ Réinitialiser</button></div></div>`;}
+function render(){updateHud();const z=$("zone");if(idx>=list.length)return finish();
+  const it=list[idx];curItem=it;hintUsed=false;const past=answers[idx];
+  let h=`<div class="card"><span class="tag">${TAGN[it.cat]}${examMode?" · EXAM":""}</span>`;
+  if(past)h+=`<span class="small" style="margin-left:8px">✔️ déjà répondu (${past.ok?"juste":"faux"})</span>`;
+  h+=`<p class="q">${esc(it.q)}</p>`;if(it.code)h+=`<pre>${esc(it.code)}</pre>`;
+  if(it.type==="mcq"){const order=past?past.order:shuffle([...it.opts.keys()]);it._order=order;it._cpos=order.indexOf(it.a);
+    h+=`<div class="opts">`;order.forEach((orig,p)=>{let cls="opt";if(past){cls+=" disabled";if(p===it._cpos)cls+=" correct";else if(p===past.pickedPos)cls+=" wrong"}
+      h+=`<div class="${cls}" data-i="${p}" data-k="${"ABCD"[p]}">${esc(it.opts[orig])}</div>`});h+=`</div>`;}
+  else if(it.type==="fill")h+=`<input class="fill" id="fill" placeholder="ta réponse… (Entrée)" autocomplete="off"${past?` value="${esc(past.val).replace(/"/g,"&quot;")}" disabled`:""}>`;
+  h+=`<div>`;if(it.type==="fill"&&!past)h+=`<button class="btn" id="go">Valider</button>`;
+  if(it.hint&&!examMode&&!past)h+=`<button class="btn hint" id="hintBtn">💡 Indice</button>`;
+  h+=`</div><div class="hintbox" id="hintbox">💡 ${esc(it.hint||"")}</div><div class="feedback" id="fb"></div>`;
+  h+=`<div class="nav">`;h+=idx>0?`<button class="btn ghost" id="prev">← Précédent</button>`:`<span></span>`;
+  h+=`<button class="btn ghost" id="next" style="display:${past?"inline-block":"none"}">${idx>=list.length-1?"Terminer ✓":"Suivant →"}</button></div></div>`;
+  z.innerHTML=h;if(past){const fb=$("fb");fb.className="feedback "+past.fbClass;fb.innerHTML=past.fbHtml;fb.style.display="block"}wire(it,past);}
+function wire(it,past){const fb=$("fb"),next=$("next"),prev=$("prev");
+  if(next)next.onclick=()=>{idx++;render()};if(prev)prev.onclick=()=>{idx--;render()};
+  const show=()=>{if(next)next.style.display="inline-block"};if(past)return;
+  if(it.hint&&!examMode){const hb=$("hintBtn");if(hb)hb.onclick=()=>{$("hintbox").style.display="block";hintUsed=true;hb.disabled=true}}
+  if(it.type==="mcq"){document.querySelectorAll(".opt").forEach(el=>el.onclick=()=>{if(el.classList.contains("disabled"))return;
+    const i=+el.dataset.i;document.querySelectorAll(".opt").forEach(o=>o.classList.add("disabled"));const ok=i===it._cpos;gain(ok);
+    let fc,fh;if(ok){el.classList.add("correct");fc="ok";fh="✅ Correct !"+detailBox(it)}
+    else{el.classList.add("wrong");document.querySelector(`.opt[data-i="${it._cpos}"]`).classList.add("correct");fc="no";fh=`❌ Faux — la bonne réponse (en vert) : <b>${esc(it.opts[it.a])}</b>`+detailBox(it)}
+    fb.className="feedback "+fc;fb.innerHTML=fh;fb.style.display="block";answers[idx]={done:true,ok,order:it._order,pickedPos:i,fbClass:fc,fbHtml:fh};show();});}
+  else if(it.type==="fill"){const inp=$("fill");
+    const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g,"").trim();
+    const val=()=>{const v=norm(inp.value);const ok=it.accept.some(a=>{const n=norm(a);return n===v||(v.length>2&&(n.includes(v)||v.includes(n)))});gain(ok);
+      let fc,fh;if(ok){fc="ok";fh="✅ Bien vu !"+detailBox(it)}else{fc="no";fh="❌ Pas tout à fait. Réponse : <b>"+esc(it.accept[0])+"</b>"+detailBox(it)}
+      fb.className="feedback "+fc;fb.innerHTML=fh;fb.style.display="block";inp.disabled=true;$("go").disabled=true;answers[idx]={done:true,ok,val:inp.value,fbClass:fc,fbHtml:fh};show();};
+    $("go").onclick=val;inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!inp.disabled)val()});inp.focus();}}
+function finish(){stopExam();const pct=answered?Math.round(score/answered*100):0;
+  if(curCat==="exam"){const note=Math.round(score/Math.max(answered,1)*20*10)/10;
+    let v=note>=16?"🏆 ÉNORME — niveau largement suffisant pour le concours !":note>=12?"💪 Bien — encore un cran et c'est tout bon.":note>=10?"🟡 Ça passe, mais vise plus haut.":"🔧 On rebosse les fiches + tes erreurs.";
+    if(note>=12)confetti();
+    $("zone").innerHTML=`<div class="card done"><h2>${note} / 20</h2><p>${v}</p><p class="small">${score}/${answered} bonnes · examen blanc chrono</p>
+      <button class="btn" onclick="curCat='exam';start()">↻ Refaire</button><button class="btn ghost" onclick="curCat='review';start()">🔁 Mes erreurs (${wrong.size})</button>${reportBlock()}</div>`;
+    $("counter").textContent="Examen terminé";$("acc").textContent="";$("prog").style.width="100%";return;}
+  const msg=pct>=85?"🏆 Excellent !":pct>=65?"💪 Solide !":pct>=40?"🟡 Ça vient — refais un tour.":"🔧 On remet une couche.";
+  if(pct>=70)confetti();
+  $("zone").innerHTML=`<div class="card done"><h2>${score} / ${answered} · ${pct}%</h2><p>${msg}</p><p class="small">XP : ${xp} · Rang : ${rankFor(xp)}</p>
+    <button class="btn" onclick="start()">↻ Recommencer</button><button class="btn ghost" onclick="curCat='review';start()">🔁 Mes erreurs (${wrong.size})</button>${reportBlock()}</div>`;
+  $("prog").style.width="100%";$("counter").textContent="Terminé !";}
+function confetti(){const cv=$("cf"),ctx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const cols=["#4d8dff","#2ad17e","#ffae3a","#b07cff","#46d6ff","#ffd34d","#ff5c6c"];let P=[];
+  for(let i=0;i<140;i++)P.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,s:5+Math.random()*7,c:cols[i%cols.length],v:2+Math.random()*3.5,a:Math.random()*6,va:(Math.random()-.5)*.4});
+  let t=0;(function loop(){t++;ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.a)*1.2;p.a+=p.va;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);ctx.restore()});
+    if(t<170)requestAnimationFrame(loop);else ctx.clearRect(0,0,cv.width,cv.height)})();}
+addEventListener("resize",()=>{const cv=$("cf");cv.width=innerWidth;cv.height=innerHeight});
+addEventListener("keydown",e=>{const tag=(e.target.tagName||"").toLowerCase();const inF=tag==="input"||tag==="textarea";
+  const next=$("next");if(e.key==="Enter"&&next&&next.style.display!=="none"&&!inF){e.preventDefault();next.click();return}
+  if(inF)return;const opts=[...document.querySelectorAll(".opt:not(.disabled)")];if(!opts.length)return;
+  let i=-1;if(/^[1-4]$/.test(e.key))i=+e.key-1;else{const k="abcd".indexOf(e.key.toLowerCase());if(k>=0)i=k}
+  if(i>=0){const el=document.querySelector(`.opt[data-i="${i}"]`);if(el)el.click()}});
+$("theme").onclick=()=>{document.body.classList.toggle("light");const li=document.body.classList.contains("light");$("theme").textContent=li?"☀️":"🌙";try{localStorage.setItem("dojoqcm_theme",li?"light":"dark")}catch(e){}};
+load();buildCats();start();
+</script>
+</body>
+</html>
